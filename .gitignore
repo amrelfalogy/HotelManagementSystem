@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node / Angular
+frontend/hotelManagementSystem/node_modules/
+frontend/hotelManagementSystem/dist/
+frontend/hotelManagementSystem/.angular/
+frontend/hotelManagementSystem/.sass-cache/
+frontend/hotelManagementSystem/coverage/
+frontend/hotelManagementSystem/tmp/
+frontend/hotelManagementSystem/out-tsc/
+frontend/hotelManagementSystem/bazel-out/
+frontend/hotelManagementSystem/.history/
+
+# IDE
+.vscode/
+**/.idea/
+
+# .NET build artifacts
+backend/**/bin/
+backend/**/obj/
+backend/**/.vs/
+
+# Optional logs
+*.log
