@@ -56,9 +56,9 @@ export class AuthService {
 
   private storeSession(response: AuthResponse): void {
     const user: User = {
-      id: response.user.id,
-      fullName: response.user.fullName,
-      email: response.user.email,
+      id: response.id,
+      fullName: response.fullName,
+      email: response.email,
       token: response.token,
     };
 

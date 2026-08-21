@@ -1,0 +1,12 @@
+.app-shell { min-height: 100vh; background: #f6f8fb; }
+.topbar { height: 64px; display: flex; align-items: center; gap: 1rem; padding: 0 1.5rem; background: #173b4a; color: #fff; }
+.brand { color: #fff; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+.menu-button { display: none; border: 0; background: transparent; color: #fff; font-size: 1.4rem; }
+.user-menu { display: flex; align-items: center; gap: 1rem; margin-left: auto; font-size: .9rem; }
+.user-menu button { border: 1px solid rgba(255,255,255,.5); border-radius: 4px; padding: .4rem .7rem; background: transparent; color: #fff; cursor: pointer; }
+.sidebar { position: fixed; top: 64px; bottom: 0; width: 220px; padding: 1.5rem 1rem; background: #fff; border-right: 1px solid #e4e9f0; }
+.sidebar nav { display: grid; gap: .35rem; }
+.sidebar a { padding: .75rem .85rem; border-radius: 5px; color: #526273; text-decoration: none; }
+.sidebar a:hover, .sidebar a.active { background: #e8f1f4; color: #173b4a; font-weight: 700; }
+.content { margin-left: 220px; padding: 2rem; }
+@media (max-width: 700px) { .menu-button { display: block; } .sidebar { display: none; z-index: 2; } .sidebar.open { display: block; } .content { margin-left: 0; padding: 1.25rem; } .user-menu span { display: none; } }

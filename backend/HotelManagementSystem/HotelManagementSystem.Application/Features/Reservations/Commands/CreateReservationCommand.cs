@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace HotelManagementSystem.Application.Features.Reservations.Commands
 {
-    
+
     public class CreateReservationCommand : IRequest<int>
     {
         public int RoomId { get; set; }
@@ -34,6 +34,16 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
 
         public async Task<int> Handle(CreateReservationCommand request, CancellationToken cancellationToken)
         {
+            if (request.CurrentUserId <= 0)
+            {
+                throw new UnauthorizedAccessException("A valid authenticated user is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.GuestName))
+            {
+                throw new ArgumentException("Guest name is required.");
+            }
+
             // check the business rules and constraints before creating the reservation
 
             if (request.CheckInDate.Date < DateTime.UtcNow.Date)
@@ -74,7 +84,7 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
             using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             try
             {
-               
+
                 var reservation = new Reservation
                 {
                     RoomId = request.RoomId,
@@ -83,31 +93,30 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
                     CheckOutDate = request.CheckOutDate.Date,
                     TotalAmount = totalAmount,
                     Status = "Confirmed",
-                    CreatedByUserId = request.CurrentUserId == 0 ? 1 : request.CurrentUserId 
+                    CreatedByUserId = request.CurrentUserId
                 };
 
                 _context.Reservations.Add(reservation);
 
-    
-                var auditLog = new AuditLog
+
+                // save all changes to the database
+                await _context.SaveChangesAsync(cancellationToken);
+
+                _context.AuditLogs.Add(new AuditLog
                 {
                     Action = "Create Reservation",
                     EntityName = "Reservation",
-                    EntityId = reservation.Id, //  0 initially, after SaveChangesAsync, it will be set to the actual ID
-                    UserId = request.CurrentUserId == 0 ? 1 : request.CurrentUserId,
-                    Details = $"تم إنشاء حجز للنزيل {request.GuestName} في الغرفة رقم {room.RoomNumber} بمبلغ إجمالي {totalAmount}"
-                };
-
-                _context.AuditLogs.Add(auditLog);
-
-                // save all changes to the database
+                    EntityId = reservation.Id,
+                    UserId = request.CurrentUserId,
+                    Details = $"Reservation created for {request.GuestName} in room {room.RoomNumber}."
+                });
                 await _context.SaveChangesAsync(cancellationToken);
 
                 // confirm the transaction
                 await transaction.CommitAsync(cancellationToken);
 
                 // Broadcast to all connected clients on the registered hotelHub route
-                await _hubContext.Clients.All.SendAsync("RoomStatusUpdated", new { roomId = request.RoomId, status = "Occupied" }, cancellationToken);
+                await _hubContext.Clients.All.SendAsync("reservationCreated", new { reservationId = reservation.Id, roomId = request.RoomId }, cancellationToken);
 
 
                 return reservation.Id;

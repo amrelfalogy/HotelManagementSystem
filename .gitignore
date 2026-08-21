@@ -12,6 +12,7 @@ frontend/hotelManagementSystem/tmp/
 frontend/hotelManagementSystem/out-tsc/
 frontend/hotelManagementSystem/bazel-out/
 frontend/hotelManagementSystem/.history/
+frontend/hotelManagementSystem/.kilo/
 
 # IDE
 .vscode/

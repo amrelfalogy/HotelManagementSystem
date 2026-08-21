@@ -9,7 +9,7 @@ namespace HotelManagementSystem.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")] // Route: api/reservations
-    [Authorize] 
+    [Authorize]
     public class ReservationsController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -25,15 +25,39 @@ namespace HotelManagementSystem.Api.Controllers
         {
             try
             {
-                // Extract Current User ID from JWT Token Claims safely
-                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int userId))
-                {
-                    command.CurrentUserId = userId; // Pass employee ID to handler for Audit Logging
-                }
+                command.CurrentUserId = GetCurrentUserId();
 
                 var reservationId = await _mediator.Send(command);
                 return Ok(new { message = "Reservation confirmed successfully!", reservationId = reservationId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetReservations([FromQuery] GetReservationsQuery query)
+        {
+            return Ok(await _mediator.Send(query));
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetReservation(int id)
+        {
+            var reservation = await _mediator.Send(new GetReservationByIdQuery(id));
+            return reservation is null
+                ? NotFound(new { message = "Reservation was not found." })
+                : Ok(reservation);
+        }
+
+        [HttpPatch("{id:int}/cancel")]
+        public async Task<IActionResult> CancelReservation(int id)
+        {
+            try
+            {
+                await _mediator.Send(new CancelReservationCommand(id, GetCurrentUserId()));
+                return NoContent();
             }
             catch (Exception ex)
             {
@@ -54,6 +78,14 @@ namespace HotelManagementSystem.Api.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+        }
+
+        private int GetCurrentUserId()
+        {
+            var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(claim, out var userId) && userId > 0
+                ? userId
+                : throw new UnauthorizedAccessException("A valid authenticated user is required.");
         }
 
     }
