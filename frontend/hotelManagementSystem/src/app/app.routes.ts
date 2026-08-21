@@ -6,6 +6,8 @@ import { AppShellComponent } from './features/layout/app-shell.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { RoomsComponent } from './features/rooms/rooms.component';
 import { ReservationsComponent } from './features/reservations/reservations.component';
+import { ReportsComponent } from './features/reports/reports.component';
+import { AuditLogComponent } from './features/audit-log/audit-log.component';
 
 export const routes: Routes = [
   {
@@ -25,6 +27,8 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'rooms', component: RoomsComponent },
       { path: 'reservations', component: ReservationsComponent },
+      { path: 'reports', component: ReportsComponent },
+      { path: 'audit-logs', component: AuditLogComponent },
     ],
   },
   {

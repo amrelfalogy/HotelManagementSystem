@@ -1,1 +1,113 @@
-<p>reports works!</p>
+<section class="page-header">
+	<p class="eyebrow">Analytics</p>
+	<h1>Reports</h1>
+	<p>Track top rooms, revenue, and occupancy for a selected date range.</p>
+</section>
+
+@if (errorMessage) {
+	<div class="alert alert-danger">{{ errorMessage }}</div>
+}
+
+<section class="card-panel">
+	<h2>Filters</h2>
+	<form [formGroup]="filterForm" (ngSubmit)="loadReports()" class="filter-grid">
+		<label>
+			From
+			<input type="date" formControlName="from" />
+		</label>
+		<label>
+			To
+			<input type="date" formControlName="to" />
+		</label>
+		<div class="actions">
+			<button class="secondary-button" type="submit" [disabled]="isLoading">
+				{{ isLoading ? 'Loading...' : 'Apply' }}
+			</button>
+		</div>
+	</form>
+</section>
+
+<section class="card-panel">
+	<div class="section-title"><h2>Top Rooms</h2><span>Top {{ take }}</span></div>
+	@if (isLoading) {
+		<p class="muted">Loading report data...</p>
+	} @else if (!topRooms.length) {
+		<p class="muted">No data found for the selected period.</p>
+	} @else {
+		<div class="table-wrapper">
+			<table>
+				<thead>
+					<tr><th>Room</th><th>Type</th><th>Reservations</th><th>Total Revenue</th></tr>
+				</thead>
+				<tbody>
+					@for (room of topRooms; track room.roomNumber) {
+						<tr>
+							<td>{{ room.roomNumber }}</td>
+							<td>{{ room.roomType }}</td>
+							<td>{{ room.reservationCount }}</td>
+							<td>{{ room.totalRevenue | currency }}</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>
+
+<section class="card-panel">
+	<h2>Revenue Summary</h2>
+	@if (revenueReport) {
+		<div class="summary-grid">
+			<article><span>Total reservations</span><strong>{{ revenueReport.totalReservations }}</strong></article>
+			<article><span>Total nights</span><strong>{{ revenueReport.totalNights }}</strong></article>
+			<article><span>Total revenue</span><strong>{{ revenueReport.totalRevenue | currency }}</strong></article>
+		</div>
+		<div class="table-wrapper">
+			<table>
+				<thead>
+					<tr><th>Room Type</th><th>Reservations</th><th>Nights</th><th>Revenue</th></tr>
+				</thead>
+				<tbody>
+					@for (row of revenueReport.byRoomType; track row.roomType) {
+						<tr>
+							<td>{{ row.roomType }}</td>
+							<td>{{ row.reservationCount }}</td>
+							<td>{{ row.totalNights }}</td>
+							<td>{{ row.totalRevenue | currency }}</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	} @else if (!isLoading) {
+		<p class="muted">Revenue report is not available.</p>
+	}
+</section>
+
+<section class="card-panel">
+	<h2>Occupancy</h2>
+	@if (isLoading) {
+		<p class="muted">Loading occupancy...</p>
+	} @else if (!occupancyRooms.length) {
+		<p class="muted">No occupancy data found for the selected period.</p>
+	} @else {
+		<div class="table-wrapper">
+			<table>
+				<thead>
+					<tr><th>Room</th><th>Type</th><th>Booked Nights</th><th>Available Nights</th><th>Occupancy %</th></tr>
+				</thead>
+				<tbody>
+					@for (room of occupancyRooms; track room.roomId) {
+						<tr>
+							<td>{{ room.roomNumber }}</td>
+							<td>{{ room.roomType }}</td>
+							<td>{{ room.bookedNights }}</td>
+							<td>{{ room.availableNights }}</td>
+							<td>{{ room.occupancyPercentage }}%</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

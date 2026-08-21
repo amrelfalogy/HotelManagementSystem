@@ -1,1 +1,51 @@
-<p>audit-log works!</p>
+<section class="page-header">
+	<p class="eyebrow">Traceability</p>
+	<h1>Audit Logs</h1>
+	<p>Review system activity for room and reservation operations.</p>
+</section>
+
+@if (errorMessage) {
+	<div class="alert alert-danger">{{ errorMessage }}</div>
+}
+
+<section class="card-panel">
+	<div class="section-title">
+		<h2>Recent Activity</h2>
+		<button type="button" class="link-button" (click)="loadLogs()" [disabled]="isLoading">
+			{{ isLoading ? 'Refreshing...' : 'Refresh' }}
+		</button>
+	</div>
+
+	@if (isLoading) {
+		<p class="muted">Loading audit logs...</p>
+	} @else if (!logs.length) {
+		<p class="muted">No audit records found.</p>
+	} @else {
+		<div class="table-wrapper">
+			<table>
+				<thead>
+					<tr>
+						<th>When</th>
+						<th>Action</th>
+						<th>Entity</th>
+						<th>Entity ID</th>
+						<th>User ID</th>
+						<th>Details</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (log of logs; track log.id) {
+						<tr>
+							<td>{{ log.actionDate | date:'medium' }}</td>
+							<td>{{ log.action }}</td>
+							<td>{{ log.entityName }}</td>
+							<td>{{ log.entityId }}</td>
+							<td>{{ log.userId }}</td>
+							<td>{{ log.details }}</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

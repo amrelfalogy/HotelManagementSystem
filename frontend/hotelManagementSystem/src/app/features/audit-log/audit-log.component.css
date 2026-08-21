@@ -1,0 +1,10 @@
+.section-title {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+
+table td:last-child {
+	min-width: 260px;
+}
