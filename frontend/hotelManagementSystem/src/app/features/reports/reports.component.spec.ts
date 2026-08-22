@@ -2,12 +2,14 @@ import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ReportService } from '../../core/services/report.service';
+import { HotelHubService } from '../../core/services/hotel-hub.service';
 import { ReportsComponent } from './reports.component';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let fixture: ComponentFixture<ReportsComponent>;
   let reportService: jasmine.SpyObj<ReportService>;
+  const hotelHubService = { events$: of() };
 
   beforeEach(async () => {
     reportService = jasmine.createSpyObj<ReportService>('ReportService', [
@@ -57,7 +59,10 @@ describe('ReportsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ReportsComponent],
-      providers: [{ provide: ReportService, useValue: reportService }],
+      providers: [
+        { provide: ReportService, useValue: reportService },
+        { provide: HotelHubService, useValue: hotelHubService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReportsComponent);

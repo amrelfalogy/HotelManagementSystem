@@ -1,5 +1,6 @@
 using HotelManagementSystem.Domain.Entities;
 using HotelManagementSystem.Infrastructure.Data;
+using HotelManagementSystem.Application.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -11,9 +12,9 @@ public sealed record CancelReservationCommand(int Id, int CurrentUserId) : IRequ
 public sealed class CancelReservationCommandHandler : IRequestHandler<CancelReservationCommand>
 {
     private readonly ApplicationDbContext context;
-    private readonly IHubContext<Hub> hubContext;
+    private readonly IHubContext<HotelHub> hubContext;
 
-    public CancelReservationCommandHandler(ApplicationDbContext context, IHubContext<Hub> hubContext)
+    public CancelReservationCommandHandler(ApplicationDbContext context, IHubContext<HotelHub> hubContext)
     {
         this.context = context;
         this.hubContext = hubContext;
@@ -32,6 +33,16 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
         }
 
         reservation.Status = "Cancelled";
+        var today = DateTime.UtcNow.Date;
+        var room = await context.Rooms.FirstAsync(item => item.Id == reservation.RoomId, cancellationToken);
+        room.IsAvailable = !await context.Reservations.AnyAsync(item =>
+            item.Id != reservation.Id &&
+            item.RoomId == reservation.RoomId &&
+            item.Status == "Confirmed" &&
+            item.CheckInDate.Date <= today &&
+            item.CheckOutDate.Date > today,
+            cancellationToken);
+
         context.AuditLogs.Add(new AuditLog
         {
             Action = "Cancel Reservation",
@@ -43,8 +54,8 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
 
         await context.SaveChangesAsync(cancellationToken);
         await hubContext.Clients.All.SendAsync(
-            "reservationCancelled",
-            new { reservationId = reservation.Id, roomId = reservation.RoomId },
+            HotelHubEvents.ReservationCancelled,
+            new ReservationChangedEvent(reservation.Id, reservation.RoomId, request.CurrentUserId),
             cancellationToken);
     }
 }

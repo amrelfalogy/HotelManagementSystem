@@ -9,4 +9,5 @@
 .sidebar a { padding: .75rem .85rem; border-radius: 5px; color: #526273; text-decoration: none; }
 .sidebar a:hover, .sidebar a.active { background: #e8f1f4; color: #173b4a; font-weight: 700; }
 .content { margin-left: 220px; padding: 2rem; }
+.live-toast { position: fixed; top: 80px; right: 1.5rem; z-index: 5; max-width: 320px; padding: .85rem 1rem; border: 1px solid #b7d7c2; border-radius: 5px; background: #effaf2; color: #245b35; box-shadow: 0 5px 18px rgba(23,59,74,.14); }
 @media (max-width: 700px) { .menu-button { display: block; } .sidebar { display: none; z-index: 2; } .sidebar.open { display: block; } .content { margin-left: 0; padding: 1.25rem; } .user-menu span { display: none; } }

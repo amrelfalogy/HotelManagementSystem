@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Room, RoomRequest } from '../models/room';
+import { AvailableRoomFilters, Room, RoomRequest } from '../models/room';
 
 @Injectable({ providedIn: 'root' })
 export class RoomService {
@@ -14,7 +14,7 @@ export class RoomService {
     return this.http.get<Room[]>(this.roomsUrl);
   }
 
-  getAvailableRooms(filters?: { roomType?: string; minPrice?: number; maxPrice?: number; from?: string; to?: string }): Observable<Room[]> {
+  getAvailableRooms(filters?: AvailableRoomFilters): Observable<Room[]> {
     let params = new HttpParams();
     if (filters?.roomType) params = params.set('roomType', filters.roomType);
     if (filters?.minPrice !== undefined) params = params.set('minPrice', filters.minPrice);

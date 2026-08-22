@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RoomService } from '../../core/services/room.service';
 import { ReservationService } from '../../core/services/reservation.service';
+import { HotelHubService } from '../../core/services/hotel-hub.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,10 +22,25 @@ export class DashboardComponent {
   roomCount = 0;
   availableRoomCount = 0;
   reservationCount = 0;
+  private readonly subscriptions = new Subscription();
 
-  constructor(roomService: RoomService, reservationService: ReservationService) {
-    roomService.getRooms().subscribe({ next: rooms => this.roomCount = rooms.length });
-    roomService.getAvailableRooms().subscribe({ next: rooms => this.availableRoomCount = rooms.length });
-    reservationService.getReservations().subscribe({ next: reservations => this.reservationCount = reservations.length });
+  constructor(private roomService: RoomService, private reservationService: ReservationService, private hotelHubService: HotelHubService) {
+  }
+
+  ngOnInit(): void {
+    this.loadCounts();
+    this.subscriptions.add(
+      this.hotelHubService.events$.subscribe(() => this.loadCounts()),
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
+
+  private loadCounts(): void {
+    this.roomService.getRooms().subscribe({ next: rooms => this.roomCount = rooms.length });
+    this.roomService.getAvailableRooms().subscribe({ next: rooms => this.availableRoomCount = rooms.length });
+    this.reservationService.getReservations().subscribe({ next: reservations => this.reservationCount = reservations.length });
   }
 }

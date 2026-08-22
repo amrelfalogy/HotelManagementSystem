@@ -20,19 +20,12 @@ namespace HotelManagementSystem.Api.Controllers
         // 1. Endpoint: add a new room (requires auth)
         // POST api/rooms
         [Authorize]
-        [HttpPost]
-        public async Task<IActionResult> CreateRoom([FromBody] CreateRoomCommand command)
-        {
-            try
-            {
-                command.CurrentUserId = GetCurrentUserId();
-                var roomId = await _mediator.Send(command);
-                return Ok(new { message = "تم إضافة الغرفة بنجاح!", roomId = roomId });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpPost]
+    public async Task<IActionResult> CreateRoom([FromBody] CreateRoomCommand command)
+    {
+        command.CurrentUserId = GetCurrentUserId();
+        var roomId = await _mediator.Send(command);
+        return Ok(new { message = "تم إضافة الغرفة بنجاح!", roomId = roomId });
         }
 
         [Authorize]
@@ -51,35 +44,21 @@ namespace HotelManagementSystem.Api.Controllers
         }
 
         [Authorize]
-        [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateRoom(int id, [FromBody] UpdateRoomCommand command)
-        {
-            try
-            {
-                command.Id = id;
-                command.CurrentUserId = GetCurrentUserId();
-                await _mediator.Send(command);
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateRoom(int id, [FromBody] UpdateRoomCommand command)
+    {
+        command.Id = id;
+        command.CurrentUserId = GetCurrentUserId();
+        await _mediator.Send(command);
+        return NoContent();
         }
 
         [Authorize]
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> DeleteRoom(int id)
-        {
-            try
-            {
-                await _mediator.Send(new DeleteRoomCommand(id, GetCurrentUserId()));
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteRoom(int id)
+    {
+        await _mediator.Send(new DeleteRoomCommand(id, GetCurrentUserId()));
+        return NoContent();
         }
 
         private int GetCurrentUserId()
@@ -90,20 +69,14 @@ namespace HotelManagementSystem.Api.Controllers
                 : throw new UnauthorizedAccessException("A valid authenticated user is required.");
         }
 
-        // 2. Endpoin: get all available rooms (no auth required)
+        // 2. Endpoint: get rooms available for an optional date range
         // GET api/rooms/available
-        [HttpGet("available")]
-        public async Task<IActionResult> GetAvailableRooms([FromQuery] GetAvailableRoomsQuery query)
-        {
-            try
-            {
-                var rooms = await _mediator.Send(query);
-                return Ok(rooms);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+        [Authorize]
+    [HttpGet("available")]
+    public async Task<IActionResult> GetAvailableRooms([FromQuery] GetAvailableRoomsQuery query)
+    {
+        var rooms = await _mediator.Send(query);
+        return Ok(rooms);
         }
     }
 }

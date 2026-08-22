@@ -1,17 +1,28 @@
 ﻿using HotelManagementSystem.Domain.Entities;
 using HotelManagementSystem.Infrastructure.Data;
+using HotelManagementSystem.Application.Contracts;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
+using System.ComponentModel.DataAnnotations;
+using System.Data;
 
 namespace HotelManagementSystem.Application.Features.Reservations.Commands
 {
 
     public class CreateReservationCommand : IRequest<int>
     {
+        [Range(1, int.MaxValue)]
         public int RoomId { get; set; }
+
+        [Required]
+        [StringLength(100, MinimumLength = 2)]
         public string GuestName { get; set; } = string.Empty;
+
+        [Required]
         public DateTime CheckInDate { get; set; }
+
+        [Required]
         public DateTime CheckOutDate { get; set; }
 
         // pass the current user ID from the controller after extracting it from the JWT token
@@ -23,10 +34,10 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
     public class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, int>
     {
         private readonly ApplicationDbContext _context;
-        private readonly IHubContext<Hub> _hubContext; // Injecting SignalR Context
+        private readonly IHubContext<HotelHub> _hubContext;
 
 
-        public CreateReservationCommandHandler(ApplicationDbContext context, IHubContext<Hub> hubContext)
+        public CreateReservationCommandHandler(ApplicationDbContext context, IHubContext<HotelHub> hubContext)
         {
             _context = context;
             _hubContext = hubContext;
@@ -48,47 +59,46 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
 
             if (request.CheckInDate.Date < DateTime.UtcNow.Date)
             {
-                throw new Exception(" check-in date cannot be in the past!");
+                throw new ArgumentException("Check-in date cannot be in the past.");
             }
 
             if (request.CheckOutDate.Date <= request.CheckInDate.Date)
             {
-                throw new Exception("check-out date cannot be before or on the same day as the check-in date!");
+                throw new ArgumentException("Check-out date must be after check-in date.");
             }
 
-            // check if the room exists
-            var room = await _context.Rooms.FirstOrDefaultAsync(r => r.Id == request.RoomId, cancellationToken);
-            if (room == null)
-            {
-                throw new Exception("الغرفة المطلوبة غير موجودة بالنظام!");
-            }
-
-            // overlapping reservation check
-            var isOverlapping = await _context.Reservations.AnyAsync(r =>
-                r.RoomId == request.RoomId &&
-                r.Status == "Confirmed" &&
-                request.CheckInDate.Date < r.CheckOutDate.Date &&
-                request.CheckOutDate.Date > r.CheckInDate.Date,
+            await using var transaction = await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
                 cancellationToken);
-
-            if (isOverlapping)
-            {
-                throw new Exception("this room is already reserved for the selected date");
-            }
-
-            // calculate total amount
-            int totalNights = (request.CheckOutDate.Date - request.CheckInDate.Date).Days;
-            decimal totalAmount = totalNights * room.PricePerNight;
-
-
-            using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             try
             {
+                var room = await _context.Rooms.FirstOrDefaultAsync(
+                    r => r.Id == request.RoomId,
+                    cancellationToken);
+                if (room == null)
+                {
+                    throw new KeyNotFoundException("The requested room was not found.");
+                }
+
+                var isOverlapping = await _context.Reservations.AnyAsync(r =>
+                    r.RoomId == request.RoomId &&
+                    r.Status == "Confirmed" &&
+                    request.CheckInDate.Date < r.CheckOutDate.Date &&
+                    request.CheckOutDate.Date > r.CheckInDate.Date,
+                    cancellationToken);
+
+                if (isOverlapping)
+                {
+                    throw new InvalidOperationException("This room is already reserved for the selected dates.");
+                }
+
+                var totalNights = (request.CheckOutDate.Date - request.CheckInDate.Date).Days;
+                var totalAmount = totalNights * room.PricePerNight;
 
                 var reservation = new Reservation
                 {
                     RoomId = request.RoomId,
-                    GuestName = request.GuestName,
+                    GuestName = request.GuestName.Trim(),
                     CheckInDate = request.CheckInDate.Date,
                     CheckOutDate = request.CheckOutDate.Date,
                     TotalAmount = totalAmount,
@@ -98,9 +108,11 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
 
                 _context.Reservations.Add(reservation);
 
-
-                // save all changes to the database
-                await _context.SaveChangesAsync(cancellationToken);
+                var today = DateTime.UtcNow.Date;
+                if (reservation.CheckInDate <= today && reservation.CheckOutDate > today)
+                {
+                    room.IsAvailable = false;
+                }
 
                 _context.AuditLogs.Add(new AuditLog
                 {
@@ -108,7 +120,7 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
                     EntityName = "Reservation",
                     EntityId = reservation.Id,
                     UserId = request.CurrentUserId,
-                    Details = $"Reservation created for {request.GuestName} in room {room.RoomNumber}."
+                    Details = $"Reservation created for {request.GuestName.Trim()} in room {room.RoomNumber}."
                 });
                 await _context.SaveChangesAsync(cancellationToken);
 
@@ -116,7 +128,10 @@ namespace HotelManagementSystem.Application.Features.Reservations.Commands
                 await transaction.CommitAsync(cancellationToken);
 
                 // Broadcast to all connected clients on the registered hotelHub route
-                await _hubContext.Clients.All.SendAsync("reservationCreated", new { reservationId = reservation.Id, roomId = request.RoomId }, cancellationToken);
+                await _hubContext.Clients.All.SendAsync(
+                    HotelHubEvents.ReservationCreated,
+                    new ReservationChangedEvent(reservation.Id, request.RoomId, request.CurrentUserId),
+                    cancellationToken);
 
 
                 return reservation.Id;

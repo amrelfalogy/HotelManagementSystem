@@ -1,5 +1,8 @@
 using HotelManagementSystem.Domain.Entities;
 using HotelManagementSystem.Infrastructure.Data;
+using HotelManagementSystem.Application.Contracts;
+using HotelManagementSystem.Application.Contracts;
+
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -19,9 +22,9 @@ public sealed class UpdateRoomCommand : IRequest
 public sealed class UpdateRoomCommandHandler : IRequestHandler<UpdateRoomCommand>
 {
     private readonly ApplicationDbContext context;
-    private readonly IHubContext<Hub> hubContext;
+    private readonly IHubContext<HotelHub> hubContext;
 
-    public UpdateRoomCommandHandler(ApplicationDbContext context, IHubContext<Hub> hubContext)
+    public UpdateRoomCommandHandler(ApplicationDbContext context, IHubContext<HotelHub> hubContext)
     {
         this.context = context;
         this.hubContext = hubContext;
@@ -56,7 +59,10 @@ public sealed class UpdateRoomCommandHandler : IRequestHandler<UpdateRoomCommand
         });
 
         await context.SaveChangesAsync(cancellationToken);
-        await hubContext.Clients.All.SendAsync("roomUpdated", new { roomId = room.Id }, cancellationToken);
+        await hubContext.Clients.All.SendAsync(
+            HotelHubEvents.RoomUpdated,
+            new RoomChangedEvent(room.Id, request.CurrentUserId),
+            cancellationToken);
     }
 
     private static void Validate(string roomNumber, string roomType, decimal pricePerNight)

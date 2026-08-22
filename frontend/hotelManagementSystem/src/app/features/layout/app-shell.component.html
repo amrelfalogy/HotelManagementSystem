@@ -8,6 +8,10 @@
     </div>
   </header>
 
+  @if (toastMessage) {
+    <div class="live-toast" role="status">{{ toastMessage }}</div>
+  }
+
   <aside class="sidebar" [class.open]="isMenuOpen">
     <nav aria-label="Main navigation">
       <a routerLink="/app/dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>

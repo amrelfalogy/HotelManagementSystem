@@ -7,13 +7,14 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize, forkJoin, Subscription } from 'rxjs';
 import {
   OccupancyRoom,
   RevenueReport,
   TopRoom,
 } from '../../core/models/report';
 import { ReportService } from '../../core/services/report.service';
+import { HotelHubService } from '../../core/services/hotel-hub.service';
 
 @Component({
   selector: 'app-reports',
@@ -35,10 +36,12 @@ export class ReportsComponent {
     from: FormControl<string>;
     to: FormControl<string>;
   }>;
+  private readonly subscriptions = new Subscription();
 
   constructor(
     private formBuilder: FormBuilder,
     private reportService: ReportService,
+    private hotelHubService: HotelHubService,
   ) {
     const today = new Date();
     const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -48,7 +51,21 @@ export class ReportsComponent {
       to: [this.toInputDate(today), Validators.required],
     });
 
+  }
+
+  ngOnInit(): void {
     this.loadReports();
+    this.subscriptions.add(
+      this.hotelHubService.events$.subscribe((event) => {
+        if (event.name.startsWith('Reservation')) {
+          this.loadReports();
+        }
+      }),
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   loadReports(): void {

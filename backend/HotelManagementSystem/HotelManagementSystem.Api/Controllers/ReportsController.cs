@@ -26,26 +26,12 @@ public class ReportsController : ControllerBase
     [HttpGet("revenue")]
     public async Task<IActionResult> GetRevenue([FromQuery] DateTime from, [FromQuery] DateTime to)
     {
-        try
-        {
-            return Ok(await mediator.Send(new GetRevenueReportQuery(from, to)));
-        }
-        catch (ArgumentException exception)
-        {
-            return BadRequest(new { message = exception.Message });
-        }
+        return Ok(await mediator.Send(new GetRevenueReportQuery(from, to)));
     }
 
     [HttpGet("occupancy")]
     public async Task<IActionResult> GetOccupancy([FromQuery] DateTime from, [FromQuery] DateTime to)
     {
-        try
-        {
-            return Ok(await mediator.Send(new GetOccupancyReportQuery(from, to)));
-        }
-        catch (ArgumentException exception)
-        {
-            return BadRequest(new { message = exception.Message });
-        }
+        return Ok(await mediator.Send(new GetOccupancyReportQuery(from, to)));
     }
 }

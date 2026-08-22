@@ -7,7 +7,8 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { finalize, Observable } from 'rxjs';
+import { finalize, Observable, Subscription } from 'rxjs';
+import { HotelHubService } from '../../core/services/hotel-hub.service';
 import { RoomService } from '../../core/services/room.service';
 import { Room } from '../../core/models/room';
 
@@ -36,10 +37,12 @@ export class RoomsComponent {
     minPrice: FormControl<number | null>;
     maxPrice: FormControl<number | null>;
   }>;
+  private readonly subscriptions = new Subscription();
 
   constructor(
     private formBuilder: FormBuilder,
     private roomService: RoomService,
+    private hotelHubService: HotelHubService,
   ) {
     this.roomForm = this.formBuilder.nonNullable.group({
       roomNumber: ['', Validators.required],
@@ -51,7 +54,21 @@ export class RoomsComponent {
       minPrice: [null as number | null],
       maxPrice: [null as number | null],
     });
+  }
+
+  ngOnInit(): void {
     this.loadRooms();
+    this.subscriptions.add(
+      this.hotelHubService.events$.subscribe((event) => {
+        if (event.name.startsWith('Room')) {
+          this.loadRooms();
+        }
+      }),
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   loadRooms(): void {

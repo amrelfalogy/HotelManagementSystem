@@ -18,33 +18,19 @@ namespace HotelManagementSystem.Api.Controllers
         }
 
         // 1. Endpoint : POST api/auth/register
-        [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterUserCommand command)
-        {
-            try
-            {
-                var result = await _mediator.Send(command);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody] RegisterUserCommand command)
+    {
+        var result = await _mediator.Send(command);
+        return Ok(result);
         }
 
         // 2. Endpoint: POST api/auth/login
-        [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginUserCommand command)
-        {
-            try
-            {
-                var result = await _mediator.Send(command);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginUserCommand command)
+    {
+        var result = await _mediator.Send(command);
+        return Ok(result);
         }
     }
 }

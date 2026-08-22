@@ -4,14 +4,23 @@ using HotelManagementSystem.Domain.Entities;
 using HotelManagementSystem.Infrastructure.Data; // need to add this for ApplicationDbContext
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace HotelManagementSystem.Application.Features.Users.Commands
 {
     // 1. Command: frontend sends this command to register a new user
     public class RegisterUserCommand : IRequest<AuthResponseDto>
     {
+        [Required]
+        [StringLength(100, MinimumLength = 2)]
         public string FullName { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
         public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(100, MinimumLength = 6)]
         public string Password { get; set; } = string.Empty;
     }
 
@@ -20,21 +29,27 @@ namespace HotelManagementSystem.Application.Features.Users.Commands
     {
         private readonly ApplicationDbContext _context;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IJwtTokenGenerator _tokenGenerator;
 
         //  Constructor (Dependency Injection)
-        public RegisterUserCommandHandler(ApplicationDbContext context, IPasswordHasher passwordHasher)
+        public RegisterUserCommandHandler(
+            ApplicationDbContext context,
+            IPasswordHasher passwordHasher,
+            IJwtTokenGenerator tokenGenerator)
         {
             _context = context;
             _passwordHasher = passwordHasher;
+            _tokenGenerator = tokenGenerator;
         }
 
         public async Task<AuthResponseDto> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
             // Check if the email already exists in the database
-            var emailExists = await _context.Users.AnyAsync(u => u.Email == request.Email, cancellationToken);
+            var email = request.Email.Trim();
+            var emailExists = await _context.Users.AnyAsync(u => u.Email == email, cancellationToken);
             if (emailExists)
             {
-                throw new Exception("The email is already registered!");
+                throw new InvalidOperationException("The email is already registered.");
             }
 
             // Hash the password using the password hasher
@@ -43,8 +58,8 @@ namespace HotelManagementSystem.Application.Features.Users.Commands
             // Create a new user entity and save it to the database
             var newUser = new User
             {
-                FullName = request.FullName,
-                Email = request.Email,
+                FullName = request.FullName.Trim(),
+                Email = email,
                 PasswordHash = hashedPassword,
                 IsActive = true
             };
@@ -53,13 +68,14 @@ namespace HotelManagementSystem.Application.Features.Users.Commands
             _context.Users.Add(newUser);
             await _context.SaveChangesAsync(cancellationToken);
 
-            // Return the AuthResponseDto with the new user's information (without the password)
+            var token = _tokenGenerator.GenerateToken(newUser.Id, newUser.FullName, newUser.Email);
+
             return new AuthResponseDto
             {
                 Id = newUser.Id,
                 FullName = newUser.FullName,
                 Email = newUser.Email,
-                Token = "Token will be generated upon login"
+                Token = token
             };
         }
     }

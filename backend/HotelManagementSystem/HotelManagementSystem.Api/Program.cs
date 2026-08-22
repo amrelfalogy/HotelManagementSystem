@@ -1,7 +1,8 @@
 using HotelManagementSystem.Application.Interface;
 using HotelManagementSystem.Application.Services;
+using HotelManagementSystem.Application.Contracts;
 using HotelManagementSystem.Infrastructure.Data;
-using HotelManagementSystem.Api.Hubs;
+using HotelManagementSystem.Api.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -110,6 +111,8 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -137,6 +140,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
+        await context.Database.MigrateAsync();
         await DbInitializer.SeedAsync(context);
     }
     catch (Exception ex)

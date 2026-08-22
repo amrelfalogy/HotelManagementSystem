@@ -20,20 +20,13 @@ namespace HotelManagementSystem.Api.Controllers
         }
 
         // POST api/reservations
-        [HttpPost]
-        public async Task<IActionResult> CreateReservation([FromBody] CreateReservationCommand command)
-        {
-            try
-            {
-                command.CurrentUserId = GetCurrentUserId();
+    [HttpPost]
+    public async Task<IActionResult> CreateReservation([FromBody] CreateReservationCommand command)
+    {
+        command.CurrentUserId = GetCurrentUserId();
 
-                var reservationId = await _mediator.Send(command);
-                return Ok(new { message = "Reservation confirmed successfully!", reservationId = reservationId });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+        var reservationId = await _mediator.Send(command);
+        return Ok(new { message = "Reservation confirmed successfully!", reservationId = reservationId });
         }
 
         [HttpGet]
@@ -51,33 +44,19 @@ namespace HotelManagementSystem.Api.Controllers
                 : Ok(reservation);
         }
 
-        [HttpPatch("{id:int}/cancel")]
-        public async Task<IActionResult> CancelReservation(int id)
-        {
-            try
-            {
-                await _mediator.Send(new CancelReservationCommand(id, GetCurrentUserId()));
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpPatch("{id:int}/cancel")]
+    public async Task<IActionResult> CancelReservation(int id)
+    {
+        await _mediator.Send(new CancelReservationCommand(id, GetCurrentUserId()));
+        return NoContent();
         }
 
         // GET api/reservations/reports
-        [HttpGet("reports")]
-        public async Task<IActionResult> GetHotelReport()
-        {
-            try
-            {
-                var report = await _mediator.Send(new GetHotelReportQuery());
-                return Ok(report);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+    [HttpGet("reports")]
+    public async Task<IActionResult> GetHotelReport()
+    {
+        var report = await _mediator.Send(new GetHotelReportQuery());
+        return Ok(report);
         }
 
         private int GetCurrentUserId()

@@ -3,13 +3,18 @@ using HotelManagementSystem.Application.Interface;
 using HotelManagementSystem.Infrastructure.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace HotelManagementSystem.Application.Features.Users.Commands
 {
     // Command: Login user input with email and password
     public class LoginUserCommand : IRequest<AuthResponseDto>
     {
+        [Required]
+        [EmailAddress]
         public string Email { get; set; } = string.Empty;
+
+        [Required]
         public string Password { get; set; } = string.Empty;
     }
 
@@ -30,17 +35,18 @@ namespace HotelManagementSystem.Application.Features.Users.Commands
         public async Task<AuthResponseDto> Handle(LoginUserCommand request, CancellationToken cancellationToken)
         {
             // check if the user exists in the database by email
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email, cancellationToken);
+            var email = request.Email.Trim();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
             if (user == null)
             {
-                throw new Exception("The email or password is incorrect!");
+                throw new UnauthorizedAccessException("The email or password is incorrect.");
             }
 
             // check if the password is correct
             var isPasswordValid = _passwordHasher.VerifyPassword(request.Password, user.PasswordHash);
             if (!isPasswordValid)
             {
-                throw new Exception("The email or password is incorrect!");
+                throw new UnauthorizedAccessException("The email or password is incorrect.");
             }
 
             // generate JWT token

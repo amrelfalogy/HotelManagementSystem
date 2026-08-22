@@ -1,16 +1,25 @@
 ﻿using HotelManagementSystem.Domain.Entities;
 using HotelManagementSystem.Infrastructure.Data;
+using HotelManagementSystem.Application.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace HotelManagementSystem.Application.Features.Rooms.Commands
 {
     // 1. Command: Create a new room with room number, type, and price
     public class CreateRoomCommand : IRequest<int> // returns the ID of the newly created room
     {
+        [Required]
+        [StringLength(20)]
         public string RoomNumber { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(50)]
         public string RoomType { get; set; } = string.Empty;
+
+        [Range(typeof(decimal), "0.01", "1000000")]
         public decimal PricePerNight { get; set; }
         [System.Text.Json.Serialization.JsonIgnore]
         public int CurrentUserId { get; set; }
@@ -20,9 +29,9 @@ namespace HotelManagementSystem.Application.Features.Rooms.Commands
     public class CreateRoomCommandHandler : IRequestHandler<CreateRoomCommand, int>
     {
         private readonly ApplicationDbContext _context;
-        private readonly IHubContext<Hub> _hubContext;
+        private readonly IHubContext<HotelHub> _hubContext;
 
-        public CreateRoomCommandHandler(ApplicationDbContext context, IHubContext<Hub> hubContext)
+        public CreateRoomCommandHandler(ApplicationDbContext context, IHubContext<HotelHub> hubContext)
         {
             _context = context;
             _hubContext = hubContext;
@@ -38,19 +47,21 @@ namespace HotelManagementSystem.Application.Features.Rooms.Commands
             var roomExists = await _context.Rooms.AnyAsync(r => r.RoomNumber == request.RoomNumber, cancellationToken);
             if (roomExists)
             {
-                throw new Exception(" room number already exists ");
+                throw new InvalidOperationException("Room number already exists.");
             }
 
 
             if (request.PricePerNight <= 0)
             {
-                throw new Exception("price per night must be a positive value");
+                throw new ArgumentException("Price per night must be greater than zero.");
             }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
             var newRoom = new Room
             {
-                RoomNumber = request.RoomNumber,
-                RoomType = request.RoomType,
+                RoomNumber = request.RoomNumber.Trim(),
+                RoomType = request.RoomType.Trim(),
                 PricePerNight = request.PricePerNight,
                 IsAvailable = true
             };
@@ -67,7 +78,12 @@ namespace HotelManagementSystem.Application.Features.Rooms.Commands
                 Details = $"Room {newRoom.RoomNumber} was created."
             });
             await _context.SaveChangesAsync(cancellationToken);
-            await _hubContext.Clients.All.SendAsync("roomCreated", new { roomId = newRoom.Id }, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            await _hubContext.Clients.All.SendAsync(
+                HotelHubEvents.RoomCreated,
+                new RoomChangedEvent(newRoom.Id, request.CurrentUserId),
+                cancellationToken);
 
             return newRoom.Id;
         }

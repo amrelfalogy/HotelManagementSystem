@@ -12,3 +12,11 @@ export interface RoomRequest {
   roomType: string;
   pricePerNight: number;
 }
+
+export interface AvailableRoomFilters {
+  roomType?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  from?: string;
+  to?: string;
+}
