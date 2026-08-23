@@ -1,7 +1,17 @@
 <div class="app-shell">
   <header class="topbar">
-    <button class="menu-button" type="button" (click)="isMenuOpen = !isMenuOpen" aria-label="Toggle navigation">☰</button>
-    <a class="brand" routerLink="/app/dashboard" (click)="closeMenu()">Hotel Operations</a>
+    <button
+      class="menu-button"
+      type="button"
+      (click)="isMenuOpen = !isMenuOpen"
+      aria-label="Toggle navigation"
+    >
+      ☰
+    </button>
+    <a class="brand" routerLink="/app/dashboard" (click)="closeMenu()">
+      <img src="assets/logo.jpg" alt="Hotel Management System logo" />
+      <span>Hotel Operations</span>
+    </a>
     <div class="user-menu">
       <span>{{ authService.getCurrentUser()?.fullName }}</span>
       <button type="button" (click)="authService.logout()">Sign out</button>
@@ -14,11 +24,33 @@
 
   <aside class="sidebar" [class.open]="isMenuOpen">
     <nav aria-label="Main navigation">
-      <a routerLink="/app/dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
-      <a routerLink="/app/rooms" routerLinkActive="active" (click)="closeMenu()">Rooms</a>
-      <a routerLink="/app/reservations" routerLinkActive="active" (click)="closeMenu()">Reservations</a>
-      <a routerLink="/app/audit-logs" routerLinkActive="active" (click)="closeMenu()">Audit logs</a>
-      <a routerLink="/app/reports" routerLinkActive="active" (click)="closeMenu()">Reports</a>
+      <a
+        routerLink="/app/dashboard"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+        >Dashboard</a
+      >
+      <a routerLink="/app/rooms" routerLinkActive="active" (click)="closeMenu()"
+        >Rooms</a
+      >
+      <a
+        routerLink="/app/reservations"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+        >Reservations</a
+      >
+      <a
+        routerLink="/app/audit-logs"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+        >Audit logs</a
+      >
+      <a
+        routerLink="/app/reports"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+        >Reports</a
+      >
     </nav>
   </aside>
 

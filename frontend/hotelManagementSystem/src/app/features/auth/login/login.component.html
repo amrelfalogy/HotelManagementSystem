@@ -5,9 +5,9 @@
     <h1 id="login-title">Welcome back</h1>
     <p class="intro">Sign in to manage rooms, reservations, and reports.</p>
 
-    @if (errorMessage) {
-      <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-    }
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
       <div class="field-group">
@@ -20,11 +20,12 @@
           placeholder="you@example.com"
           [class.is-invalid]="email.invalid && email.touched"
         />
-        @if (email.hasError('required') && email.touched) {
-          <small class="field-error">Email is required.</small>
-        } @else if (email.hasError('email') && email.touched) {
-          <small class="field-error">Enter a valid email address.</small>
-        }
+        <small *ngIf="email.hasError('required') && email.touched" class="field-error">
+          Email is required.
+        </small>
+        <small *ngIf="!email.hasError('required') && email.hasError('email') && email.touched" class="field-error">
+          Enter a valid email address.
+        </small>
       </div>
 
       <div class="field-group">
@@ -37,13 +38,14 @@
           placeholder="Enter your password"
           [class.is-invalid]="password.invalid && password.touched"
         />
-        @if (password.hasError('required') && password.touched) {
-          <small class="field-error">Password is required.</small>
-        }
+        <small *ngIf="password.hasError('required') && password.touched" class="field-error">
+          Password is required.
+        </small>
       </div>
 
-      <button class="submit-button" type="submit" [disabled]="isUserLoggingIn">
-        @if (isUserLoggingIn) { Signing in... } @else { Sign in }
+       <button class="submit-button" type="submit" [disabled]="isUserLoggingIn">
+        <span *ngIf="isUserLoggingIn">Signing in...</span>
+        <span *ngIf="!isUserLoggingIn">Sign in</span>
       </button>
     </form>
 

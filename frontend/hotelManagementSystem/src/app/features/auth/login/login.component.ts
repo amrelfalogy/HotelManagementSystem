@@ -1,5 +1,11 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,7 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
@@ -15,7 +21,7 @@ export class LoginComponent {
   isUserLoggingIn = false;
   errorMessage = '';
 
-  readonly loginForm: FormGroup;
+  loginForm: FormGroup;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -47,11 +53,13 @@ export class LoginComponent {
 
     this.isUserLoggingIn = true;
 
-    this.authService.login(this.loginForm.getRawValue())
-      .pipe(finalize(() => this.isUserLoggingIn = false))
+    this.authService
+      .login(this.loginForm.getRawValue())
+      .pipe(finalize(() => (this.isUserLoggingIn = false)))
       .subscribe({
         next: () => {
-          const returnUrl = this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
+          const returnUrl =
+            this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
           const destination = returnUrl?.startsWith('/') ? returnUrl : '/app';
           void this.router.navigateByUrl(destination);
         },
@@ -61,13 +69,19 @@ export class LoginComponent {
       });
   }
 
-  private getErrorMessage(error: { error?: { message?: string; errors?: Record<string, string[]> }; status?: number }): string {
+  private getErrorMessage(error: {
+    error?: { message?: string; errors?: Record<string, string[]> };
+    status?: number;
+  }): string {
     if (error.error?.message) {
       return error.error.message;
     }
 
     if (error.error?.errors) {
-      return Object.values(error.error.errors).flat()[0] ?? 'Please check your login details.';
+      return (
+        Object.values(error.error.errors).flat()[0] ??
+        'Please check your login details.'
+      );
     }
 
     if (error.status === 0) {

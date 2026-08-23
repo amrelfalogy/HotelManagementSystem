@@ -2,11 +2,15 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateReservationRequest, Reservation, ReservationFilters } from '../models/reservation';
+import {
+  CreateReservationRequest,
+  Reservation,
+  ReservationFilters,
+} from '../models/reservation';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
-  private readonly reservationsUrl = `${environment.baseUrl}/api/reservations`;
+  private reservationsUrl = `${environment.baseUrl}/api/reservations`;
 
   constructor(private http: HttpClient) {}
 
@@ -22,8 +26,13 @@ export class ReservationService {
     return this.http.get<Reservation>(`${this.reservationsUrl}/${id}`);
   }
 
-  createReservation(request: CreateReservationRequest): Observable<{ message: string; reservationId: number }> {
-    return this.http.post<{ message: string; reservationId: number }>(this.reservationsUrl, request);
+  createReservation(
+    request: CreateReservationRequest,
+  ): Observable<{ message: string; reservationId: number }> {
+    return this.http.post<{ message: string; reservationId: number }>(
+      this.reservationsUrl,
+      request,
+    );
   }
 
   cancelReservation(id: number): Observable<void> {

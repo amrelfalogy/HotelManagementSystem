@@ -1,5 +1,13 @@
 import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,27 +15,30 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  styleUrl: './register.component.css',
 })
 export class RegisterComponent {
   isUserRegistering = false;
   errorMessage = '';
 
-  readonly registerForm: FormGroup;
+  registerForm: FormGroup;
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private router: Router,
   ) {
-    this.registerForm = this.formBuilder.nonNullable.group({
-      fullName: ['', [Validators.required, Validators.minLength(2)]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]],
-    }, { validators: this.passwordsMatchValidator });
+    this.registerForm = this.formBuilder.nonNullable.group(
+      {
+        fullName: ['', [Validators.required, Validators.minLength(2)]],
+        email: ['', [Validators.required, Validators.email]],
+        password: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: this.passwordsMatchValidator },
+    );
   }
 
   get fullName() {
@@ -57,8 +68,9 @@ export class RegisterComponent {
     this.isUserRegistering = true;
     const { fullName, email, password } = this.registerForm.getRawValue();
 
-    this.authService.register({ fullName, email, password })
-      .pipe(finalize(() => this.isUserRegistering = false))
+    this.authService
+      .register({ fullName, email, password })
+      .pipe(finalize(() => (this.isUserRegistering = false)))
       .subscribe({
         next: () => void this.router.navigate(['/app']),
         error: (error) => {
@@ -67,7 +79,9 @@ export class RegisterComponent {
       });
   }
 
-  private passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
+  private passwordsMatchValidator(
+    control: AbstractControl,
+  ): ValidationErrors | null {
     const password = control.get('password')?.value;
     const confirmPassword = control.get('confirmPassword')?.value;
 
@@ -76,13 +90,19 @@ export class RegisterComponent {
       : null;
   }
 
-  private getErrorMessage(error: { error?: { message?: string; errors?: Record<string, string[]> }; status?: number }): string {
+  private getErrorMessage(error: {
+    error?: { message?: string; errors?: Record<string, string[]> };
+    status?: number;
+  }): string {
     if (error.error?.message) {
       return error.error.message;
     }
 
     if (error.error?.errors) {
-      return Object.values(error.error.errors).flat()[0] ?? 'Please check the registration details.';
+      return (
+        Object.values(error.error.errors).flat()[0] ??
+        'Please check the registration details.'
+      );
     }
 
     if (error.status === 0) {
@@ -91,5 +111,4 @@ export class RegisterComponent {
 
     return 'Registration failed. Please try again.';
   }
-
 }

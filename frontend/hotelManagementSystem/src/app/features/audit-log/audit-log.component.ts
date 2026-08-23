@@ -16,7 +16,9 @@ export class AuditLogComponent {
   errorMessage = '';
   logs: AuditLog[] = [];
 
-  constructor(private auditLogService: AuditLogService) {
+  constructor(private auditLogService: AuditLogService) {}
+
+  ngOnInit(): void {
     this.loadLogs();
   }
 

@@ -16,7 +16,7 @@ import { ToastService } from '../../core/services/toast.service';
 export class AppShellComponent {
   isMenuOpen = false;
   toastMessage = '';
-  private readonly subscriptions = new Subscription();
+  private subscriptions = new Subscription();
 
   constructor(
     public authService: AuthService,
@@ -27,10 +27,14 @@ export class AppShellComponent {
   ngOnInit(): void {
     this.hotelHubService.start();
     this.subscriptions.add(
-      this.hotelHubService.events$.subscribe((event) => this.showEventMessage(event)),
+      this.hotelHubService.events$.subscribe((event) =>
+        this.showEventMessage(event),
+      ),
     );
     this.subscriptions.add(
-      this.toastService.messages$.subscribe((message) => this.showToast(message)),
+      this.toastService.messages$.subscribe((message) =>
+        this.showToast(message),
+      ),
     );
   }
 

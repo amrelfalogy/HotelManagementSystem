@@ -13,9 +13,9 @@ import { HotelEvent, HotelEventName } from '../models/hotel-event';
 @Injectable({ providedIn: 'root' })
 export class HotelHubService {
   private connection: HubConnection | null = null;
-  private readonly eventSubject = new Subject<HotelEvent>();
+  private eventSubject = new Subject<HotelEvent>();
 
-  readonly events$: Observable<HotelEvent> = this.eventSubject.asObservable();
+  events$: Observable<HotelEvent> = this.eventSubject.asObservable();
 
   constructor(private authService: AuthService) {}
 
@@ -59,9 +59,16 @@ export class HotelHubService {
     ];
 
     events.forEach((name) => {
-      connection.on(name, (event: { roomId?: number; reservationId?: number; userId: number }) => {
-        this.eventSubject.next({ name, ...event });
-      });
+      connection.on(
+        name,
+        (event: {
+          roomId?: number;
+          reservationId?: number;
+          userId: number;
+        }) => {
+          this.eventSubject.next({ name, ...event });
+        },
+      );
     });
   }
 }

@@ -1,0 +1,79 @@
+<section class="page-header">
+  <p class="eyebrow">Overview</p>
+  <h1>Dashboard</h1>
+  <p>Manage today&apos;s hotel operations from one place.</p>
+</section>
+
+@if (errorMessage) {
+  <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+}
+
+@if (isLoading) {
+  <div class="alert alert-light border" role="status">
+    Loading dashboard data...
+  </div>
+}
+
+<section class="row g-3 dashboard-stats" aria-label="Hotel summary">
+  <div class="col-12 col-md-4">
+    <article class="summary-card h-100">
+      <span class="summary-label">Rooms</span>
+      <strong>{{ roomCount }}</strong>
+      <small>Total rooms in inventory</small>
+    </article>
+  </div>
+  <div class="col-12 col-md-4">
+    <article class="summary-card h-100">
+      <span class="summary-label">Available rooms</span>
+      <strong>{{ availableRoomCount }}</strong>
+      <small>Rooms currently available</small>
+    </article>
+  </div>
+  <div class="col-12 col-md-4">
+    <article class="summary-card h-100">
+      <span class="summary-label">Reservations</span>
+      <strong>{{ reservationCount }}</strong>
+      <small>Reservations in the system</small>
+    </article>
+  </div>
+</section>
+
+<section class="quick-actions mt-4">
+  <div
+    class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+  >
+    <div>
+      <h2 class="h5 mb-0">Quick actions</h2>
+    </div>
+    <span class="text-muted small">Common hotel operations</span>
+  </div>
+  <div class="row g-2">
+    <div class="col-12 col-md-4">
+      <a class="quick-action w-100" routerLink="/app/rooms">
+        <span class="quick-action-icon" aria-hidden="true">+</span>
+        <span
+          ><strong>Manage rooms</strong
+          ><small>Add or update room inventory</small></span
+        >
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="quick-action w-100" routerLink="/app/reservations">
+        <span class="quick-action-icon" aria-hidden="true">&#8594;</span>
+        <span
+          ><strong>Manage reservations</strong
+          ><small>Create or cancel reservations</small></span
+        >
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="quick-action w-100" routerLink="/app/reports">
+        <span class="quick-action-icon" aria-hidden="true">☰</span>
+        <span
+          ><strong>View reports</strong
+          ><small>Review revenue and occupancy</small></span
+        >
+      </a>
+    </div>
+  </div>
+</section>

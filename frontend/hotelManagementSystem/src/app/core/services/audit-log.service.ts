@@ -8,7 +8,7 @@ import { AuditLog } from '../models/audit-log';
   providedIn: 'root',
 })
 export class AuditLogService {
-  private readonly auditLogsUrl = `${environment.baseUrl}/api/audit-logs`;
+  private auditLogsUrl = `${environment.baseUrl}/api/audit-logs`;
 
   constructor(private http: HttpClient) {}
 

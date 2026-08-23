@@ -8,7 +8,7 @@ import { OccupancyRoom, RevenueReport, TopRoom } from '../models/report';
   providedIn: 'root',
 })
 export class ReportService {
-  private readonly reportsUrl = `${environment.baseUrl}/api/reports`;
+  private reportsUrl = `${environment.baseUrl}/api/reports`;
 
   constructor(private http: HttpClient) {}
 

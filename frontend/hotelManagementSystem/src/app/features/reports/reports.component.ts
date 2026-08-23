@@ -45,12 +45,12 @@ export class ReportsComponent {
   ) {
     const today = new Date();
     const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
     this.filterForm = this.formBuilder.nonNullable.group({
       from: [this.toInputDate(monthStart), Validators.required],
-      to: [this.toInputDate(today), Validators.required],
+      to: [this.toInputDate(monthEnd), Validators.required],
     });
-
   }
 
   ngOnInit(): void {

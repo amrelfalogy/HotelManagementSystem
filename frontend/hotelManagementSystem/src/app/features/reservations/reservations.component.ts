@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
   FormBuilder,
@@ -19,7 +20,7 @@ import { RoomService } from '../../core/services/room.service';
 @Component({
   selector: 'app-reservations',
   standalone: true,
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, CommonModule],
   templateUrl: './reservations.component.html',
   styleUrl: './reservations.component.css',
 })
@@ -31,9 +32,9 @@ export class ReservationsComponent {
   isSaving = false;
   errorMessage = '';
   successMessage = '';
-  readonly today = new Date().toISOString().slice(0, 10);
+  today = new Date().toISOString().slice(0, 10);
 
-  readonly filtersForm: FormGroup<{
+  filtersForm: FormGroup<{
     guestName: FormControl<string>;
     roomNumber: FormControl<string>;
     checkInDate: FormControl<string>;
@@ -41,14 +42,14 @@ export class ReservationsComponent {
     status: FormControl<string>;
   }>;
 
-  readonly reservationForm: FormGroup<{
+  reservationForm: FormGroup<{
     roomId: FormControl<number>;
     guestName: FormControl<string>;
     checkInDate: FormControl<string>;
     checkOutDate: FormControl<string>;
   }>;
 
-  private readonly subscriptions = new Subscription();
+  private subscriptions = new Subscription();
 
   constructor(
     private formBuilder: FormBuilder,
@@ -66,9 +67,15 @@ export class ReservationsComponent {
 
     this.reservationForm = this.formBuilder.nonNullable.group(
       {
-        roomId: [{ value: 0, disabled: true }, [Validators.required, Validators.min(1)]],
+        roomId: [
+          { value: 0, disabled: true },
+          [Validators.required, Validators.min(1)],
+        ],
         guestName: ['', Validators.required],
-        checkInDate: ['', [Validators.required, ReservationsComponent.notPastValidator]],
+        checkInDate: [
+          '',
+          [Validators.required, ReservationsComponent.notPastValidator],
+        ],
         checkOutDate: ['', Validators.required],
       },
       { validators: this.dateRangeValidator },
@@ -79,14 +86,21 @@ export class ReservationsComponent {
     this.loadReservations();
 
     this.subscriptions.add(
-      this.reservationForm.controls.checkInDate.valueChanges.subscribe(() => this.onDatesChanged()),
+      this.reservationForm.controls.checkInDate.valueChanges.subscribe(() =>
+        this.onDatesChanged(),
+      ),
     );
     this.subscriptions.add(
-      this.reservationForm.controls.checkOutDate.valueChanges.subscribe(() => this.onDatesChanged()),
+      this.reservationForm.controls.checkOutDate.valueChanges.subscribe(() =>
+        this.onDatesChanged(),
+      ),
     );
     this.subscriptions.add(
       this.hotelHubService.events$.subscribe((event) => {
-        if (event.name.startsWith('Reservation') || event.name.startsWith('Room')) {
+        if (
+          event.name.startsWith('Reservation') ||
+          event.name.startsWith('Room')
+        ) {
           this.loadReservations();
           this.loadAvailableRooms();
         }
@@ -112,11 +126,13 @@ export class ReservationsComponent {
   loadAvailableRooms(): void {
     const { checkInDate, checkOutDate } = this.reservationForm.getRawValue();
 
-    if (!checkInDate ||
+    if (
+      !checkInDate ||
       !checkOutDate ||
       this.reservationForm.controls.checkInDate.invalid ||
       this.reservationForm.controls.checkOutDate.invalid ||
-      this.reservationForm.errors) {
+      this.reservationForm.errors
+    ) {
       this.rooms = [];
       return;
     }
@@ -145,7 +161,12 @@ export class ReservationsComponent {
       .subscribe({
         next: () => {
           this.successMessage = 'Reservation created successfully.';
-          this.reservationForm.reset({ roomId: 0, guestName: '', checkInDate: '', checkOutDate: '' });
+          this.reservationForm.reset({
+            roomId: 0,
+            guestName: '',
+            checkInDate: '',
+            checkOutDate: '',
+          });
           this.rooms = [];
           this.loadReservations();
         },
@@ -154,7 +175,10 @@ export class ReservationsComponent {
   }
 
   cancel(reservation: Reservation): void {
-    if (reservation.status === 'Cancelled' || !confirm(`Cancel reservation for ${reservation.guestName}?`)) {
+    if (
+      reservation.status === 'Cancelled' ||
+      !confirm(`Cancel reservation for ${reservation.guestName}?`)
+    ) {
       return;
     }
 
@@ -172,9 +196,11 @@ export class ReservationsComponent {
     this.reservationForm.updateValueAndValidity({ emitEvent: false });
 
     this.reservationForm.controls.roomId.setValue(0, { emitEvent: false });
-    if (this.reservationForm.controls.checkInDate.valid &&
+    if (
+      this.reservationForm.controls.checkInDate.valid &&
       this.reservationForm.controls.checkOutDate.valid &&
-      !this.reservationForm.errors) {
+      !this.reservationForm.errors
+    ) {
       this.reservationForm.controls.roomId.enable({ emitEvent: false });
     } else {
       this.reservationForm.controls.roomId.disable({ emitEvent: false });
@@ -183,13 +209,17 @@ export class ReservationsComponent {
     this.loadAvailableRooms();
   }
 
-  private static notPastValidator(control: AbstractControl): ValidationErrors | null {
+  private static notPastValidator(
+    control: AbstractControl,
+  ): ValidationErrors | null {
     const value = control.value as string;
     const today = new Date().toISOString().slice(0, 10);
     return value && value < today ? { checkInPast: true } : null;
   }
 
-  private dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+  private dateRangeValidator(
+    control: AbstractControl,
+  ): ValidationErrors | null {
     const checkInDate = control.get('checkInDate')?.value as string;
     const checkOutDate = control.get('checkOutDate')?.value as string;
 
@@ -206,8 +236,15 @@ export class ReservationsComponent {
     return Object.keys(errors).length ? errors : null;
   }
 
-  private getError(error: { error?: { message?: string }; status?: number }): string {
-    return error.error?.message ||
-      (error.status === 0 ? 'The server is unavailable.' : 'The reservation operation failed.');
+  private getError(error: {
+    error?: { message?: string };
+    status?: number;
+  }): string {
+    return (
+      error.error?.message ||
+      (error.status === 0
+        ? 'The server is unavailable.'
+        : 'The reservation operation failed.')
+    );
   }
 }

@@ -26,18 +26,18 @@ export class RoomsComponent {
   errorMessage = '';
   successMessage = '';
   editingRoomId: number | null = null;
-  readonly roomTypes = ['Single', 'Double', 'Suite'];
-  readonly roomForm: FormGroup<{
+  roomTypes = ['Single', 'Double', 'Suite'];
+  roomForm: FormGroup<{
     roomNumber: FormControl<string>;
     roomType: FormControl<string>;
     pricePerNight: FormControl<number>;
   }>;
-  readonly searchForm: FormGroup<{
+  searchForm: FormGroup<{
     roomType: FormControl<string>;
     minPrice: FormControl<number | null>;
     maxPrice: FormControl<number | null>;
   }>;
-  private readonly subscriptions = new Subscription();
+  private subscriptions = new Subscription();
 
   constructor(
     private formBuilder: FormBuilder,

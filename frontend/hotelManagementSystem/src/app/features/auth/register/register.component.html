@@ -5,53 +5,106 @@
     <h1 id="register-title">Create your account</h1>
     <p class="intro">Register to manage hotel rooms and reservations.</p>
 
-    @if (errorMessage) {
-      <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-    }
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
 
     <form [formGroup]="registerForm" (ngSubmit)="submit()" novalidate>
       <div class="field-group">
         <label for="register-name">Full name</label>
-        <input id="register-name" type="text" formControlName="fullName" autocomplete="name" placeholder="Your full name" [class.is-invalid]="fullName.invalid && fullName.touched" />
-        @if (fullName.hasError('required') && fullName.touched) {
-          <small class="field-error">Full name is required.</small>
-        } @else if (fullName.hasError('minlength') && fullName.touched) {
-          <small class="field-error">Full name must be at least 2 characters.</small>
-        }
+        <input
+          id="register-name"
+          type="text"
+          formControlName="fullName"
+          autocomplete="name"
+          placeholder="Your full name"
+          [class.is-invalid]="fullName.invalid && fullName.touched"
+        />
+        <small
+          *ngIf="fullName.hasError('required') && fullName.touched"
+          class="field-error"
+        >
+          Full name is required.
+        </small>
+        <small
+          *ngIf="fullName.hasError('minlength') && fullName.touched"
+          class="field-error"
+        >
+          Full name must be at least 2 characters.
+        </small>
       </div>
 
       <div class="field-group">
         <label for="register-email">Email address</label>
-        <input id="register-email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" [class.is-invalid]="email.invalid && email.touched" />
-        @if (email.hasError('required') && email.touched) {
-          <small class="field-error">Email is required.</small>
-        } @else if (email.hasError('email') && email.touched) {
-          <small class="field-error">Enter a valid email address.</small>
-        }
+        <input
+          id="register-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          [class.is-invalid]="email.invalid && email.touched"
+        />
+        <small
+          *ngIf="email.hasError('required') && email.touched"
+          class="field-error"
+        >
+          Email is required.
+        </small>
+        <small
+          *ngIf="email.hasError('email') && email.touched"
+          class="field-error"
+        >
+          Enter a valid email address.
+        </small>
       </div>
 
       <div class="field-group">
         <label for="register-password">Password</label>
-        <input id="register-password" type="password" formControlName="password" autocomplete="new-password" placeholder="At least 6 characters" [class.is-invalid]="password.invalid && password.touched" />
-        @if (password.hasError('required') && password.touched) {
-          <small class="field-error">Password is required.</small>
-        } @else if (password.hasError('minlength') && password.touched) {
-          <small class="field-error">Password must be at least 6 characters.</small>
-        }
+        <input
+          id="register-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="At least 6 characters"
+          [class.is-invalid]="password.invalid && password.touched"
+        />
+        <small *ngIf="password.hasError('required') && password.touched" class="field-error">
+          Password is required.
+        </small>
+        <small *ngIf="!password.hasError('required') && password.hasError('minlength') && password.touched" class="field-error">
+          Password must be at least 6 characters.
+        </small>
       </div>
 
       <div class="field-group">
         <label for="register-confirm-password">Confirm password</label>
-        <input id="register-confirm-password" type="password" formControlName="confirmPassword" autocomplete="new-password" placeholder="Repeat your password" [class.is-invalid]="confirmPassword.invalid && confirmPassword.touched || registerForm.hasError('passwordsDoNotMatch') && confirmPassword.touched" />
-        @if (confirmPassword.hasError('required') && confirmPassword.touched) {
-          <small class="field-error">Please confirm your password.</small>
-        } @else if (registerForm.hasError('passwordsDoNotMatch') && confirmPassword.touched) {
-          <small class="field-error">Passwords do not match.</small>
-        }
+        <input
+          id="register-confirm-password"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          placeholder="Repeat your password"
+          [class.is-invalid]="
+            (confirmPassword.invalid && confirmPassword.touched) ||
+            (registerForm.hasError('passwordsDoNotMatch') &&
+              confirmPassword.touched)
+          "
+        />
+        <small *ngIf="confirmPassword.hasError('required') && confirmPassword.touched" class="field-error">
+          Please confirm your password.
+        </small>
+        <small *ngIf="!confirmPassword.hasError('required') && registerForm.hasError('passwordsDoNotMatch') && confirmPassword.touched" class="field-error">
+          Passwords do not match.
+        </small>
       </div>
 
-      <button class="submit-button" type="submit" [disabled]="isUserRegistering">
-        @if (isUserRegistering) { Creating account... } @else { Create account }
+      <button
+        class="submit-button"
+        type="submit"
+        [disabled]="isUserRegistering"
+      >
+       <span *ngIf="isUserRegistering">Creating account...</span>
+        <span *ngIf="!isUserRegistering">Create account</span>
       </button>
     </form>
 

@@ -1,7 +1,6 @@
 using HotelManagementSystem.Domain.Entities;
 using HotelManagementSystem.Infrastructure.Data;
 using HotelManagementSystem.Application.Contracts;
-using HotelManagementSystem.Application.Contracts;
 
 using MediatR;
 using Microsoft.AspNetCore.SignalR;

@@ -4,82 +4,142 @@
   <p>Create and monitor reservations for your rooms.</p>
 </section>
 
-@if (errorMessage) {
-  <div class="alert alert-danger">{{ errorMessage }}</div>
-}
-@if (successMessage) {
-  <div class="alert alert-success">{{ successMessage }}</div>
-}
+<div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+  {{ errorMessage }}
+</div>
+<div *ngIf="successMessage" class="alert alert-success" role="alert">
+  {{ successMessage }}
+</div>
 
 <section class="card-panel">
   <h2>New reservation</h2>
   <form [formGroup]="reservationForm" (ngSubmit)="create()" class="form-grid">
     <label>
       Guest name
-      <input formControlName="guestName" placeholder="Guest full name">
-      @if (reservationForm.controls.guestName.touched && reservationForm.controls.guestName.hasError('required')) {
-        <span class="validation-message">Guest name is required.</span>
-      }
+      <input formControlName="guestName" placeholder="Guest full name" />
+      <span
+        *ngIf="
+          reservationForm.controls.guestName.touched &&
+          reservationForm.controls.guestName.hasError('required')
+        "
+        class="validation-message"
+      >
+        Guest name is required.
+      </span>
     </label>
 
     <label>
       Check-in
-      <input type="date" formControlName="checkInDate" [min]="today">
-      @if (reservationForm.controls.checkInDate.touched && reservationForm.controls.checkInDate.hasError('required')) {
-        <span class="validation-message">Check-in date is required.</span>
-      }
-      @if (reservationForm.controls.checkInDate.hasError('checkInPast')) {
-        <span class="validation-message">Check-in date cannot be in the past.</span>
-      }
+      <input type="date" formControlName="checkInDate" [min]="today" />
+      <span
+        *ngIf="
+          reservationForm.controls.checkInDate.touched &&
+          reservationForm.controls.checkInDate.hasError('required')
+        "
+        class="validation-message"
+      >
+        Check-in date is required.
+      </span>
+      <span
+        *ngIf="reservationForm.controls.checkInDate.hasError('checkInPast')"
+        class="validation-message"
+      >
+        Check-in date cannot be in the past.
+      </span>
     </label>
 
     <label>
       Check-out
-      <input type="date" formControlName="checkOutDate" [min]="reservationForm.controls.checkInDate.value || today">
-      @if (reservationForm.controls.checkOutDate.touched && reservationForm.controls.checkOutDate.hasError('required')) {
-        <span class="validation-message">Check-out date is required.</span>
-      }
-      @if (reservationForm.hasError('invalidDateRange')) {
-        <span class="validation-message">Check-out must be after check-in.</span>
-      }
+      <input
+        type="date"
+        formControlName="checkOutDate"
+        [min]="reservationForm.controls.checkInDate.value || today"
+      />
+      <span
+        *ngIf="
+          reservationForm.controls.checkOutDate.touched &&
+          reservationForm.controls.checkOutDate.hasError('required')
+        "
+        class="validation-message"
+      >
+        Check-out date is required.
+      </span>
+      <span
+        *ngIf="reservationForm.hasError('invalidDateRange')"
+        class="validation-message"
+      >
+        Check-out must be after check-in.
+      </span>
     </label>
 
     <label>
       Room
       <select formControlName="roomId">
         <option [ngValue]="0">Select a room</option>
-        @for (room of rooms; track room.id) {
-          <option [ngValue]="room.id">
-            {{ room.roomNumber }} · {{ room.roomType }} · {{ room.pricePerNight | currency }}/night
-          </option>
-        }
+        <option *ngFor="let room of rooms" [ngValue]="room.id">
+          {{ room.roomNumber }} · {{ room.roomType }} ·
+          {{ room.pricePerNight | currency }}/night
+        </option>
       </select>
-      @if (reservationForm.controls.roomId.touched && reservationForm.controls.roomId.invalid) {
-        <span class="validation-message">Please select an available room.</span>
-      }
+      <span
+        *ngIf="
+          reservationForm.controls.roomId.touched &&
+          reservationForm.controls.roomId.invalid
+        "
+        class="validation-message"
+      >
+        Please select an available room.
+      </span>
     </label>
 
     <button class="primary-button" type="submit" [disabled]="isSaving">
-      {{ isSaving ? 'Saving...' : 'Create reservation' }}
+      {{ isSaving ? "Saving..." : "Create reservation" }}
     </button>
   </form>
 
-  @if (!reservationForm.controls.checkInDate.value || !reservationForm.controls.checkOutDate.value) {
-    <p class="availability-message">Select check-in and check-out dates to see available rooms.</p>
-  } @else if (isLoadingRooms) {
-    <p class="availability-message">Loading available rooms...</p>
-  } @else if (!reservationForm.errors && !rooms.length) {
-    <p class="availability-message">No rooms are available for these dates.</p>
-  }
+  <p
+    *ngIf="
+      !reservationForm.controls.checkInDate.value ||
+      !reservationForm.controls.checkOutDate.value
+    "
+    class="availability-message"
+  >
+    Select check-in and check-out dates to see available rooms.
+  </p>
+  <p
+    *ngIf="
+      reservationForm.controls.checkInDate.value &&
+      reservationForm.controls.checkOutDate.value &&
+      isLoadingRooms
+    "
+    class="availability-message"
+  >
+    Loading available rooms...
+  </p>
+  <p
+    *ngIf="
+      reservationForm.controls.checkInDate.value &&
+      reservationForm.controls.checkOutDate.value &&
+      !isLoadingRooms &&
+      !reservationForm.errors && !rooms.length
+    "
+    class="availability-message"
+  >
+    No rooms are available for these dates.
+  </p>
 </section>
 
 <section class="card-panel">
   <h2>Search reservations</h2>
-  <form [formGroup]="filtersForm" (ngSubmit)="loadReservations()" class="filter-grid">
-    <input formControlName="guestName" placeholder="Guest name">
-    <input formControlName="roomNumber" placeholder="Room number">
-    <input type="date" formControlName="checkInDate">
-    <input type="date" formControlName="checkOutDate">
+  <form
+    [formGroup]="filtersForm"
+    (ngSubmit)="loadReservations()"
+    class="filter-grid"
+  >
+    <input formControlName="guestName" placeholder="Guest name" />
+    <input formControlName="roomNumber" placeholder="Room number" />
+    <input type="date" formControlName="checkInDate" />
+    <input type="date" formControlName="checkOutDate" />
     <select formControlName="status">
       <option value="">All statuses</option>
       <option value="Confirmed">Confirmed</option>
@@ -94,32 +154,53 @@
     <h2>Reservation list</h2>
     <span>{{ reservations.length }} reservations</span>
   </div>
-  @if (isLoading) {
-    <p class="muted">Loading reservations...</p>
-  } @else if (!reservations.length) {
-    <p class="muted">No reservations found.</p>
-  } @else {
+  <p *ngIf="isLoading" class="muted">Loading reservations...</p>
+
+  <p *ngIf="!isLoading && !reservations.length" class="muted">
+    No reservations found.
+  </p>
+
+  <div *ngIf="!isLoading && reservations.length" class="table-wrapper">
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>Guest</th>
+            <th>Room</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody>
-          @for (reservation of reservations; track reservation.id) {
-            <tr>
-              <td>{{ reservation.guestName }}</td>
-              <td>{{ reservation.roomNumber || reservation.room?.roomNumber || reservation.roomId }}</td>
-              <td>{{ reservation.checkInDate | date:'mediumDate' }}</td>
-              <td>{{ reservation.checkOutDate | date:'mediumDate' }}</td>
-              <td>{{ reservation.totalAmount | currency }}</td>
-              <td>{{ reservation.status }}</td>
-              <td>
-                @if (reservation.status !== 'Cancelled') {
-                  <button class="table-button danger" type="button" (click)="cancel(reservation)">Cancel</button>
-                }
-              </td>
-            </tr>
-          }
+          <tr *ngFor="let reservation of reservations">
+            <td>{{ reservation.guestName }}</td>
+            <td>
+              {{
+                reservation.roomNumber ||
+                  reservation.room?.roomNumber ||
+                  reservation.roomId
+              }}
+            </td>
+            <td>{{ reservation.checkInDate | date: "mediumDate" }}</td>
+            <td>{{ reservation.checkOutDate | date: "mediumDate" }}</td>
+            <td>{{ reservation.totalAmount | currency }}</td>
+            <td>{{ reservation.status }}</td>
+            <td>
+              <button
+                *ngIf="reservation.status !== 'Cancelled'"
+                class="table-button danger"
+                type="button"
+                (click)="cancel(reservation)"
+              >
+                Cancel
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
-  }
+  </div>
 </section>
